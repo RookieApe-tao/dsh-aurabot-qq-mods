@@ -1,0 +1,15 @@
+{
+  "id": "alias-book",
+  "name": "群友别名簿",
+  "version": "1.0.0",
+  "description": "记住群友是谁：把群成员列表和昵称/群名片/自定义别名存到本地，私聊里问「梓晨是谁」「糖水是哪个」也能答上来。只读本机 OneBot 的群成员列表，不联网。",
+  "category": "tool",
+  "tags": ["别名", "群成员", "身份", "记忆"],
+  "platforms": ["qq"],
+  "author": "community",
+  "license": "MIT",
+  "api": 1,
+  "minPluginVersion": "1.2.0",
+  "requires": [],
+  "capabilities": ["filesystem"]
+}

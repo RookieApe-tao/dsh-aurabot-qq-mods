@@ -9,7 +9,7 @@
 
 每轮最多调用一次 `fish_photo`，该轮只提供这一个工具。语音使用专用硬件会话或已验证的主人私聊上下文。调用拍照工具时只通过鱼播报，不再投递 QQ，普通对话沿用原有路由。QQ 主人私聊拍照和面板拍照各有独立入口。若使用主人私聊模式，建议在「对讲」明确填入主人 QQ 号，避免自动选中其他私聊。
 
-离线回归可运行 `node voice/test/module.test.mjs` 和 `node test/voice-host.test.mjs <Aurabot源码目录>`。后者使用临时工作区、假设备和模拟宿主，不连接真实服务。
+离线回归可运行 `node voice/test/module.test.mjs` 和 `node test/voice-host.integration.mjs <Aurabot源码目录>`。后者使用临时工作区、假设备和模拟宿主，不连接真实服务，也不进自动测试 glob。
 
 给大肥鱼一个硬件身体。module 是 **PC 侧桥**：把 aurabot 的对话/指令变成 AUFISH 帧，把硬件上行的音频、按键、错误帧收回来。
 

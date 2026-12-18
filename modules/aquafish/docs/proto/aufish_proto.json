@@ -1,0 +1,93 @@
+{
+  "protocol": "AUFISH protocol v1",
+  "version": 1,
+  "source": "docs/aurafish-hw/ARCHITECTURE.md §5（与固件 aufish_proto.h 字面一致，改这里要两边同步）；0x0A–0x0D 为 2026-12-08 §5.5 新增，0xA5 载荷为 u16 seq + u16 len + PCM（§5.4 / §11 R1）",
+  "sof": [170, 85],
+  "limits": {
+    "maxPayload": 1024,
+    "maxStreamChunk": 512,
+    "defaultBaudRate": 921600,
+    "ackTimeoutMs": 300,
+    "maxRetries": 3,
+    "heartbeatMs": 200,
+    "deviceHeartbeatTimeoutMs": 500
+  },
+  "commands": {
+    "PING": 1,
+    "GET_VERSION": 2,
+    "GET_STATUS": 3,
+    "RESET": 4,
+    "SET_CONFIG": 5,
+
+    "SERVO_SET": 16,
+    "SERVO_SET_ALL": 17,
+    "SERVO_GET": 18,
+    "SERVO_LIMIT": 19,
+    "MOTION_PLAY": 20,
+    "MOTION_STOP": 21,
+    "SERVO_TORQUE": 22,
+
+    "AUDIO_PLAY_CLIP": 32,
+    "AUDIO_STREAM_START": 33,
+    "AUDIO_STREAM_DATA": 34,
+    "AUDIO_STREAM_STOP": 35,
+    "AUDIO_REC_START": 36,
+    "AUDIO_REC_STOP": 37,
+    "AUDIO_STOP": 38,
+    "AUDIO_SET_VOL": 39,
+
+    "TEXT_SHOW": 48,
+    "TEXT_CLEAR": 49,
+    "DISP_RECT": 50,
+    "DISP_BITMAP": 51,
+    "DISP_BACKLIGHT": 52,
+    "DISP_FACE": 53,
+    "DISP_ANIM_PLAY": 54,
+    "DISP_ANIM_DEF": 55,
+
+    "CHASSIS_DRIVE": 64,
+    "CHASSIS_STOP": 65,
+    "CHASSIS_GET_ENC": 66,
+
+    "ACK": 126,
+    "NAK": 127,
+
+    "EVT_BUTTON": 160,
+    "EVT_CLIP_DONE": 161,
+    "EVT_ERROR": 162,
+    "EVT_BOOT": 163,
+    "EVT_OVER_CURRENT": 164,
+    "AUDIO_REC_DATA": 165,
+    "AUDIO_LEVEL": 166
+  },
+  "errors": {
+    "OK": 0,
+    "ERR_CRC": 1,
+    "ERR_LEN": 2,
+    "ERR_CMD": 3,
+    "ERR_PARAM": 4,
+    "ERR_BUSY": 5,
+    "ERR_STATE": 6,
+    "ERR_OVERFLOW": 7,
+    "ERR_UNSUPPORTED": 8,
+    "ERR_LOWPOWER": 9,
+    "ERR_REC_TOO_SHORT": 10,
+    "ERR_REC_TIMEOUT": 11,
+    "ERR_MIC_SILENT": 12,
+    "ERR_I2S_FAULT": 13
+  },
+  "motionMacros": {
+    "CENTER": 0,
+    "LOOK_AROUND": 1,
+    "NOD": 2,
+    "TREMBLE": 3,
+    "SURVEY": 4,
+    "STRETCH": 5
+  },
+  "servos": {
+    "PAN": 1,
+    "TILT": 2,
+    "PAN_LIMIT_X10": [-600, 600],
+    "TILT_LIMIT_X10": [-300, 300]
+  }
+}

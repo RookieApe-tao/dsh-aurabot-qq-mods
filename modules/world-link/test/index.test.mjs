@@ -1,7 +1,7 @@
 // world-link 入口冒烟自测：用假 api 跑 setup，校验元数据一致、路由/工具/设置注册齐全。
 // 不联网：WorldLink 连接在后台异步失败，用例只看同步注册出来的东西。
 
-import { test } from 'node:test'
+import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -10,6 +10,10 @@ import { fileURLToPath } from 'node:url'
 const MOD = fileURLToPath(new URL('..', import.meta.url))
 const mod = await import('../index.mjs')
 const meta = JSON.parse(readFileSync(join(MOD, 'module.json'), 'utf8'))
+
+// setup() 末尾会立即 ensure()+connect()，连不上时留一条未 unref 的重连计时器链，
+// 会把测试子进程吊住不退出（CI 挂死的根因）。收好每个假 api 的卸载钩子，结束后统一 dispose。
+const createdApis = []
 
 function makeApi(preset = {}) {
   const routes = {}
@@ -31,8 +35,15 @@ function makeApi(preset = {}) {
     use: () => null,
     core: { http: { body: async () => ({}) }, hub: {} },
   }
+  createdApis.push(hooks)
   return { api, routes, toolFns, hooks }
 }
+
+after(() => {
+  for (const hooks of createdApis) {
+    for (const fn of hooks.onDispose) { try { fn() } catch { /* 忽略 */ } }
+  }
+})
 
 test('元数据一致：入口的 id/version/api 与 module.json 相同', () => {
   assert.equal(mod.default.id, meta.id)

@@ -2,6 +2,15 @@
   "name": "aquafish",
   "version": "0.2.0",
   "private": true,
+  "aurabot": {
+    "displayName": "桌面机器鱼",
+    "category": "desktop",
+    "api": 3,
+    "platforms": ["*"],
+    "capabilities": ["filesystem", "plugin-internals", "network", "process", "plugin-config"],
+    "minPluginVersion": "1.5.0",
+    "panel": "panel.js"
+  },
   "description": "aurabot 桌面机器鱼（PC 侧桥）：对话/指令 ↔ AUFISH 帧；STM32F407 走 USB-TTL 串口，ESP32-S3 走 Wi-Fi（哑管道中间层）",
   "type": "module",
   "main": "index.mjs",

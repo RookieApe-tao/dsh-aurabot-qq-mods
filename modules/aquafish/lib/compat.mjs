@@ -189,14 +189,23 @@ function fromCtx(ctx, options = {}) {
       } catch (e) { return Promise.reject(e) }
     },
 
-    // 主人判断（v2 是 ctx.owner()）
+    // 主人判断：v1 是 ctx.owner()；v2 没有这个口子，等价的是 chat 门面的
+    // ctx.chat.owner()（chat-facade.ts:72）。authorise 第③道靠它兜底，
+    // 缺了 v2 下所有主人操作都会被拒。
     isOwner: (userId) => {
       try {
-        const o = typeof ctx.owner === 'function' ? ctx.owner() : ''
+        const o = typeof ctx.owner === 'function' ? ctx.owner()
+          : (typeof ctx.chat?.owner === 'function' ? String(ctx.chat.owner() || '') : '')
         return !!o && String(o) === String(userId)
       } catch { return false }
     },
-    owner: () => { try { return typeof ctx.owner === 'function' ? ctx.owner() : '' } catch { return '' } },
+    owner: () => {
+      try {
+        if (typeof ctx.owner === 'function') return ctx.owner()
+        if (typeof ctx.chat?.owner === 'function') return String(ctx.chat.owner() || '')
+        return ''
+      } catch { return '' }
+    },
 
     // v1 的 ownerChat()：主人私聊路由（模块反馈通道用）。v2 没有同名口子时给空串，
     // 模块侧对空串已有「直接跳过不报错」的降级。
@@ -244,7 +253,10 @@ function fromCtx(ctx, options = {}) {
       look: (sessionId) => { try { return ctx.persona?.look?.(sessionId) } catch { return null } },
     },
 
-    // v2 没有内置模块规则那套，给个空壳，让模块自己降级
+    // v1 的 api.core.hub：宿主中枢。v2 的等价口是 ctx.turnFromOwner
+    // （kernel/api.ts:494-495）与 chat 门面（chat-facade.ts HUB_METHODS：
+    // turnSenders/sessions/runSystemTurn 都透传 hub）。authorise 第②道和
+    // /feedback/ensure-session 都依赖它；缺了 v2 下主人会话会被判非主人。
     core: {
       http: {
         query: (req) => { try { return ctx.server?.query?.(req) || {} } catch { return {} } },
@@ -252,6 +264,21 @@ function fromCtx(ctx, options = {}) {
         raw: (req) => { try { return ctx.server?.raw?.(req) } catch { return undefined } },
       },
       dsh: () => { try { return ctx.harness } catch { return undefined } },
+      hub: {
+        turnSendersAllOwner: (sessionId) => {
+          try { return ctx.turnFromOwner?.(sessionId) === true } catch { return false }
+        },
+        turnSenders: (sessionId) => {
+          try { return ctx.chat?.turnSenders?.(sessionId) || [] } catch { return [] }
+        },
+        sessions: () => {
+          try { return ctx.chat?.sessions?.() || {} } catch { return {} }
+        },
+        runSystemTurn: (name, title, prompt, opts) => {
+          try { return ctx.chat?.runSystemTurn?.(name, title, prompt, opts) }
+          catch (e) { return Promise.reject(e) }
+        },
+      },
       // v1 的 api.core.personas.current()
       personas: {
         current: () => { try { return ctx.persona?.current?.() || '' } catch { return '' } },
@@ -353,8 +380,11 @@ export async function runCompat(ctx, config, def) {
   }
   const { ok, bad } = api.__flush()
   api.log?.info?.(`[${def.id}] 已挂到 v2｜路由 ${ok} 成功 / ${bad} 失败`)
-  return () => {
+  // v2 的 dispose 契约：create.ts 只调 exports?.dispose?.()，裸返回函数
+  // 永远不会被调，串口/ws 句柄会泄漏。必须返回 { dispose } 形态。
+  const dispose = () => {
     try { out?.dispose?.() } catch {}
     api.__dispose()
   }
+  return { dispose }
 }

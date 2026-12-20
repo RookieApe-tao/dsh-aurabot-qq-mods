@@ -1,7 +1,7 @@
 {
   "id": "aquafish",
   "name": "桌面机器鱼",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "给大肥鱼一个硬件身体：桌面机器鱼（STM32F407 走 USB 串口 / ESP32-S3 走 Wi-Fi 经哑管道中间层），同一套 AUFISH v1 帧协议，连上自动识别板型；双舵机 + 麦克风 + 喇叭，后期扩展履带底盘",
   "category": "desktop",
   "tags": ["硬件", "机器鱼", "串口", "语音", "桌面"],

@@ -35,7 +35,7 @@ import {
 import { scanPorts, probePort, probeAllPorts } from './lib/discovery.mjs'
 
 const ID = 'aquafish'
-const VERSION = '0.1.0'
+const VERSION = '0.2.0'
 const API = 3
 const PLATFORMS = ['*']
 const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url))
@@ -133,7 +133,7 @@ function offlineMsg(link, extra = '') {
   return `机器鱼现在没连上（${why}）。${how}${extra}`
 }
 
-export default {
+const DEF = {
   id: ID,
   name: '桌面机器鱼',
   version: VERSION,
@@ -2172,4 +2172,15 @@ export default {
     return { ...hardware, voice, speak: voice.speak, toWav: voice.toWav,
       talkTarget: voice.talkTarget, voiceSource: voice.voiceSource, voicePreview: voice.voicePreview }
   },
+}
+
+// ── 两版入口 ────────────────────────────────────────────────
+// v1：export default DEF（插件调 DEF.setup）
+// v2：export function apply(ctx, config)（cordis 调，compat 把 ctx 翻成 v1 的 api 面）
+import { runCompat } from './lib/compat.mjs'
+
+export default DEF
+
+export function apply(ctx, config) {
+  return runCompat(ctx, config, DEF)
 }

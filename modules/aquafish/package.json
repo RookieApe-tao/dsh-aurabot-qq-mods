@@ -1,12 +1,12 @@
 {
   "name": "aquafish",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "aurabot 桌面机器鱼（PC 侧桥）：对话/指令 ↔ AUFISH 帧；STM32F407 走 USB-TTL 串口，ESP32-S3 走 Wi-Fi（哑管道中间层）",
   "type": "module",
   "main": "index.mjs",
   "scripts": {
-    "test": "node test/protocol.test.mjs && node test/offline.test.mjs && node test/module.test.mjs && node test/camera-vision.test.mjs && node test/transport.test.mjs && node test/discovery.test.mjs && node test/anim.test.mjs && node test/wake.test.mjs && node voice/test/tts.test.mjs && node voice/test/asr.test.mjs && node voice/test/module.test.mjs",
+    "test": "node test/protocol.test.mjs && node test/offline.test.mjs && node test/module.test.mjs && node test/camera-vision.test.mjs && node test/compat-v2.test.mjs && node test/transport.test.mjs && node test/discovery.test.mjs && node test/anim.test.mjs && node test/wake.test.mjs && node voice/test/tts.test.mjs && node voice/test/asr.test.mjs && node voice/test/module.test.mjs",
     "test:anim": "node test/anim.test.mjs",
     "test:e2e": "node test/e2e-fishsim.mjs",
     "build:anim": "node lib/build-anim-packs.mjs",
